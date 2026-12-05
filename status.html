@@ -14,18 +14,19 @@
       <a href="index.html">Home</a>
       <a href="dashboard.html">Control Panel</a>
       <a href="status.html" class="active">Server Status</a>
+      <a href="client.html" target="_blank" class="btn btn-warning">Play GRIJXCRAFT</a>
     </div>
   </nav>
 
-  <div class="container" style="max-width: 700px;">
+  <div class="container" style="max-width: 750px;">
     <div class="card">
       <h2 style="margin-bottom: 0.4rem;">Live Server Status Checker</h2>
       <p style="color: var(--muted); margin-bottom: 1.2rem; font-size: 0.95rem;">
-        Enter any Minecraft or Eaglercraft server address (e.g., <code>mc.hypixel.net</code> or <code>mc.arch.lol</code>) to check live status.
+        Test your <code>wss://</code> server or check any public Minecraft server address.
       </p>
 
       <div class="input-row">
-        <input type="text" id="ipInput" placeholder="Enter server address..." value="mc.hypixel.net" />
+        <input type="text" id="ipInput" value="wss://ubiquitous-guide-69g7r947xq67cxr9v-8080.app.github.dev" placeholder="Enter wss:// URL or server IP..." />
         <button type="button" class="btn" id="checkBtn">Check Status</button>
       </div>
 
@@ -39,19 +40,64 @@
       const ipInput = document.getElementById('ipInput');
       const resultBox = document.getElementById('statusResult');
 
-      function pingServer() {
-        const address = ipInput.value.trim().replace(/^wss?:\/\//, '');
-        if (!address) return;
+      function checkServer() {
+        const raw = ipInput.value.trim();
+        if (!raw) return;
 
         resultBox.style.display = 'block';
         resultBox.innerHTML = '';
 
         const loadingP = document.createElement('p');
         loadingP.style.color = 'var(--muted)';
-        loadingP.innerText = 'Pinging ' + address + '...';
+        loadingP.innerText = 'Checking ' + raw + '...';
         resultBox.appendChild(loadingP);
 
-        fetch('https://mcsrvstat.us' + encodeURIComponent(address))
+        // Direct WebSocket check for wss:// links
+        if (raw.startsWith('wss://') || raw.startsWith('ws://')) {
+          try {
+            const ws = new WebSocket(raw);
+            const timer = setTimeout(function () {
+              ws.close();
+              resultBox.innerHTML = '';
+              const timeoutP = document.createElement('p');
+              timeoutP.style.color = 'var(--danger)';
+              timeoutP.style.fontWeight = 'bold';
+              timeoutP.innerText = 'STATUS: OFFLINE (Connection Timed Out)';
+              resultBox.appendChild(timeoutP);
+            }, 4000);
+
+            ws.onopen = function () {
+              clearTimeout(timer);
+              ws.close();
+              resultBox.innerHTML = '';
+              const onlineP = document.createElement('p');
+              onlineP.style.color = 'var(--primary)';
+              onlineP.style.fontWeight = 'bold';
+              onlineP.innerText = 'STATUS: ONLINE (WebSocket Ready for GRIJXCRAFT!)';
+              resultBox.appendChild(onlineP);
+            };
+
+            ws.onerror = function () {
+              clearTimeout(timer);
+              resultBox.innerHTML = '';
+              const errP = document.createElement('p');
+              errP.style.color = 'var(--danger)';
+              errP.style.fontWeight = 'bold';
+              errP.innerText = 'STATUS: OFFLINE (Start the server in Control Panel first)';
+              resultBox.appendChild(errP);
+            };
+          } catch (e) {
+            resultBox.innerHTML = '';
+            const badP = document.createElement('p');
+            badP.style.color = 'var(--danger)';
+            badP.innerText = 'Invalid wss:// URL format.';
+            resultBox.appendChild(badP);
+          }
+          return;
+        }
+
+        // Standard API check for regular domains
+        fetch('https://mcsrvstat.us' + encodeURIComponent(raw))
           .then(function (res) { return res.json(); })
           .then(function (data) {
             resultBox.innerHTML = '';
@@ -86,14 +132,14 @@
             resultBox.innerHTML = '';
             const errP = document.createElement('p');
             errP.style.color = 'var(--danger)';
-            errP.innerText = 'Error connecting to status API.';
+            errP.innerText = 'Error reaching status API.';
             resultBox.appendChild(errP);
           });
       }
 
-      checkBtn.addEventListener('click', pingServer);
+      checkBtn.addEventListener('click', checkServer);
       ipInput.addEventListener('keypress', function (e) {
-        if (e.key === 'Enter') pingServer();
+        if (e.key === 'Enter') checkServer();
       });
     });
   </script>
