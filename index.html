@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EaglerCloud — Free Eaglercraft Server Hosting</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="logo">Eagler<span>Cloud</span></a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#plans">Plans</a>
+      <a href="dashboard.html">Control Panel</a>
+      <a href="status.html">Server Status</a>
+      <button type="button" class="btn open-modal-btn" data-plan="Free Starter">Create Server</button>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="badge">Instant wss:// SSL • Chromebook Friendly</div>
+    <h1>Launch Your Own Eaglercraft Server in Seconds</h1>
+    <p>Create, customize, and manage dedicated Eaglercraft 1.8.8 and 1.12.2 servers straight from your browser.</p>
+    <div class="hero-buttons">
+      <button type="button" class="btn open-modal-btn" data-plan="Free Starter">Start Free Server</button>
+      <a href="dashboard.html" class="btn btn-outline">Open Control Panel</a>
+    </div>
+  </header>
+
+  <section id="features" class="section">
+    <h2 class="section-title">Built for Browser Multiplayer</h2>
+    <p class="section-sub">Everything pre-configured so your players can join immediately.</p>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Automatic wss:// Links</h3>
+        <p>Every server gets a free SSL WebSocket subdomain ready for browser clients.</p>
+      </div>
+      <div class="card">
+        <h3>1-Click Plugins and PaperMC</h3>
+        <p>Pre-installed with EaglerXServer, LoginSecurity, and ViaVersion so players can join safely.</p>
+      </div>
+      <div class="card">
+        <h3>Full Web Control Panel</h3>
+        <p>Manage console logs, upload worlds, and edit settings right from your Chromebook.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="plans" class="section">
+    <h2 class="section-title">Choose Your Server Tier</h2>
+    <p class="section-sub">Start completely free or upgrade as your community grows.</p>
+    <div class="grid-3">
+      <div class="card plan-card featured">
+        <div>
+          <h3>Free Starter</h3>
+          <div class="price">$0 <span>/ forever</span></div>
+          <ul class="plan-features">
+            <li><strong>1.5 GB</strong> DDR4 RAM</li>
+            <li><strong>10</strong> Player Slots</li>
+            <li><strong>Paper 1.8.8 / 1.12.2</strong></li>
+            <li><strong>Free wss://</strong> Subdomain</li>
+          </ul>
+        </div>
+        <button type="button" class="btn open-modal-btn" style="width: 100%;" data-plan="Free Starter">Deploy Free Server</button>
+      </div>
+
+      <div class="card plan-card">
+        <div>
+          <h3>Community Plus</h3>
+          <div class="price">$3 <span>/ month</span></div>
+          <ul class="plan-features">
+            <li><strong>3 GB</strong> DDR4 RAM</li>
+            <li><strong>30</strong> Player Slots</li>
+            <li><strong>24/7</strong> Always Online</li>
+            <li><strong>DDoS</strong> Protection Included</li>
+          </ul>
+        </div>
+        <button type="button" class="btn btn-outline open-modal-btn" style="width: 100%;" data-plan="Community Plus">Select Plan</button>
+      </div>
+
+      <div class="card plan-card">
+        <div>
+          <h3>Bungee Network</h3>
+          <div class="price">$8 <span>/ month</span></div>
+          <ul class="plan-features">
+            <li><strong>6 GB</strong> DDR4 RAM</li>
+            <li><strong>Unlimited</strong> Player Slots</li>
+            <li><strong>Velocity / BungeeCord</strong></li>
+            <li><strong>Daily</strong> Automated Backups</li>
+          </ul>
+        </div>
+        <button type="button" class="btn btn-outline open-modal-btn" style="width: 100%;" data-plan="Bungee Network">Select Plan</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 EaglerCloud Hosting. Not affiliated with Mojang AB or Microsoft.</p>
+  </footer>
+
+  <!-- Create Server Modal -->
+  <div id="serverModal" class="modal-overlay">
+    <div class="modal">
+      <h2>Create Your Server</h2>
+      <p id="selectedPlanText">Selected Plan: Free Starter</p>
+
+      <div class="form-group">
+        <label for="serverName">Server Subdomain</label>
+        <input type="text" id="serverName" placeholder="e.g., mycoolserver" />
+      </div>
+
+      <div class="form-group">
+        <label for="serverVersion">Server Version</label>
+        <select id="serverVersion">
+          <option value="Paper 1.8.8">PaperMC 1.8.8 + EaglerXServer</option>
+          <option value="Paper 1.12.2">PaperMC 1.12.2 + EaglerXServer</option>
+          <option value="Paper 1.20.4">PaperMC 1.20.4 + ViaVersion</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="generateBtn" class="btn">Generate Server</button>
+        <button type="button" id="closeBtn" class="btn btn-outline">Cancel</button>
+      </div>
+
+      <div id="resultBox" class="result-box">
+        <strong>Server Provisioned!</strong> Your connection address:
+        <code id="generatedWss">wss://myserver.eaglercloud.gg</code>
+        <div style="display: flex; gap: 0.6rem; margin-top: 0.8rem;">
+          <button type="button" id="copyBtn" class="btn btn-outline btn-sm">Copy Address</button>
+          <a href="dashboard.html" class="btn btn-sm">Open Control Panel</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const modal = document.getElementById('serverModal');
+      const planText = document.getElementById('selectedPlanText');
+      const resultBox = document.getElementById('resultBox');
+      const copyBtn = document.getElementById('copyBtn');
+      const generateBtn = document.getElementById('generateBtn');
+      const closeBtn = document.getElementById('closeBtn');
+      const serverNameInput = document.getElementById('serverName');
+      const serverVersionSelect = document.getElementById('serverVersion');
+      const generatedWss = document.getElementById('generatedWss');
+
+      document.querySelectorAll('.open-modal-btn').forEach(function (button) {
+        button.addEventListener('click', function () {
+          const plan = button.getAttribute('data-plan') || 'Free Starter';
+          planText.innerText = 'Selected Plan: ' + plan;
+          resultBox.style.display = 'none';
+          copyBtn.innerText = 'Copy Address';
+          modal.classList.add('active');
+        });
+      });
+
+      closeBtn.addEventListener('click', function () {
+        modal.classList.remove('active');
+      });
+
+      modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+          modal.classList.remove('active');
+        }
+      });
+
+      generateBtn.addEventListener('click', function () {
+        const rawName = serverNameInput.value.trim().toLowerCase();
+        const cleanName = rawName.replace(/[^a-z0-9-]/g, '') || 'myserver';
+        const version = serverVersionSelect.value;
+        const domain = cleanName + '.eaglercloud.gg';
+        const wssUrl = 'wss://' + domain;
+
+        localStorage.setItem('ec_domain', domain);
+        localStorage.setItem('ec_version', version);
+
+        generatedWss.innerText = wssUrl;
+        copyBtn.innerText = 'Copy Address';
+        resultBox.style.display = 'block';
+      });
+
+      copyBtn.addEventListener('click', function () {
+        const text = generatedWss.innerText;
+        navigator.clipboard.writeText(text).then(function () {
+          copyBtn.innerText = 'Copied!';
+        });
+      });
+    });
+  </script>
+</body>
+</html>
