@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Server Status — EaglerCloud</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
 
   <nav>
-    <a href="index.html" class="logo">Eagler<span>Cloud</span></a>
+    <a href="./index.html" class="logo">Eagler<span>Cloud</span></a>
     <div class="nav-links">
-      <a href="index.html">Home</a>
-      <a href="dashboard.html">Control Panel</a>
-      <a href="status.html" class="active">Server Status</a>
-      <a href="client.html" target="_blank" class="btn btn-warning">Play GRIJXCRAFT</a>
+      <a href="./index.html">Home</a>
+      <a href="./dashboard.html">Control Panel</a>
+      <a href="./status.html" class="active">Server Status</a>
+      <a href="./GriijXCraft_Client_v2.html" target="_blank" rel="noopener" class="btn btn-warning">Play GriijXCraft</a>
     </div>
   </nav>
 
@@ -52,7 +52,6 @@
         loadingP.innerText = 'Checking ' + raw + '...';
         resultBox.appendChild(loadingP);
 
-        // Direct WebSocket check for wss:// links
         if (raw.startsWith('wss://') || raw.startsWith('ws://')) {
           try {
             const ws = new WebSocket(raw);
@@ -73,7 +72,7 @@
               const onlineP = document.createElement('p');
               onlineP.style.color = 'var(--primary)';
               onlineP.style.fontWeight = 'bold';
-              onlineP.innerText = 'STATUS: ONLINE (WebSocket Ready for GRIJXCRAFT!)';
+              onlineP.innerText = 'STATUS: ONLINE (WebSocket Ready for GriijXCraft v2!)';
               resultBox.appendChild(onlineP);
             };
 
@@ -96,8 +95,7 @@
           return;
         }
 
-        // Standard API check for regular domains
-        fetch('https://mcsrvstat.us' + encodeURIComponent(raw))
+        fetch('https://' + 'api.mcsrvstat.us/3/' + encodeURIComponent(raw))
           .then(function (res) { return res.json(); })
           .then(function (data) {
             resultBox.innerHTML = '';
