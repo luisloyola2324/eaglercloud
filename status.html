@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Server Status — EaglerCloud</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="logo">Eagler<span>Cloud</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Control Panel</a>
+      <a href="status.html" class="active">Server Status</a>
+    </div>
+  </nav>
+
+  <div class="container" style="max-width: 700px;">
+    <div class="card">
+      <h2 style="margin-bottom: 0.4rem;">Live Server Status Checker</h2>
+      <p style="color: var(--muted); margin-bottom: 1.2rem; font-size: 0.95rem;">
+        Enter any Minecraft or Eaglercraft server address (e.g., <code>mc.hypixel.net</code> or <code>mc.arch.lol</code>) to check live status.
+      </p>
+
+      <div class="input-row">
+        <input type="text" id="ipInput" placeholder="Enter server address..." value="mc.hypixel.net" />
+        <button type="button" class="btn" id="checkBtn">Check Status</button>
+      </div>
+
+      <div id="statusResult" style="margin-top: 1.4rem; display: none; padding: 1.2rem; background: var(--bg); border-radius: 8px; border: 1px solid var(--border);"></div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const checkBtn = document.getElementById('checkBtn');
+      const ipInput = document.getElementById('ipInput');
+      const resultBox = document.getElementById('statusResult');
+
+      function pingServer() {
+        const address = ipInput.value.trim().replace(/^wss?:\/\//, '');
+        if (!address) return;
+
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = '';
+
+        const loadingP = document.createElement('p');
+        loadingP.style.color = 'var(--muted)';
+        loadingP.innerText = 'Pinging ' + address + '...';
+        resultBox.appendChild(loadingP);
+
+        fetch('https://mcsrvstat.us' + encodeURIComponent(address))
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            resultBox.innerHTML = '';
+            if (data.online) {
+              const onlinePlayers = data.players ? data.players.online : 0;
+              const maxPlayers = data.players ? data.players.max : 0;
+              const version = data.version || 'Unknown';
+
+              const statusP = document.createElement('p');
+              statusP.style.color = 'var(--primary)';
+              statusP.style.fontWeight = 'bold';
+              statusP.innerText = 'STATUS: ONLINE';
+
+              const playersP = document.createElement('p');
+              playersP.innerText = 'Players: ' + onlinePlayers + ' / ' + maxPlayers;
+
+              const versionP = document.createElement('p');
+              versionP.innerText = 'Version: ' + version;
+
+              resultBox.appendChild(statusP);
+              resultBox.appendChild(playersP);
+              resultBox.appendChild(versionP);
+            } else {
+              const offlineP = document.createElement('p');
+              offlineP.style.color = 'var(--danger)';
+              offlineP.style.fontWeight = 'bold';
+              offlineP.innerText = 'STATUS: OFFLINE or Unreachable';
+              resultBox.appendChild(offlineP);
+            }
+          })
+          .catch(function () {
+            resultBox.innerHTML = '';
+            const errP = document.createElement('p');
+            errP.style.color = 'var(--danger)';
+            errP.innerText = 'Error connecting to status API.';
+            resultBox.appendChild(errP);
+          });
+      }
+
+      checkBtn.addEventListener('click', pingServer);
+      ipInput.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') pingServer();
+      });
+    });
+  </script>
+</body>
+</html>
