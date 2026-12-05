@@ -19,46 +19,47 @@
   </nav>
 
   <div class="container">
-    <!-- Server Header & Controls -->
-    <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-      <div>
-        <h2>Your Eaglercraft Server</h2>
-        <p style="color: var(--muted); font-size: 0.9rem;">
-          Status: <strong id="statusBadge" style="color: var(--danger);">CHECKING...</strong> • Paper 1.8.8 + EaglerXServer
-        </p>
-        <p style="color: var(--primary); font-family: monospace; font-size: 0.85rem; margin-top: 0.3rem;">
-          wss://ubiquitous-guide-69g7r947xq67cxr9v-8080.app.github.dev
-        </p>
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h2>Your Eaglercraft Server</h2>
+          <p style="color: var(--muted); font-size: 0.9rem;">
+            Status: <strong id="statusBadge" style="color: var(--warning);">CONNECTING...</strong> • Paper 1.8.8 + EaglerXServer
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+          <button type="button" class="btn btn-outline" id="copyWssBtn">Copy wss://</button>
+          <button type="button" class="btn btn-warning" id="embedGameBtn">Play GriijXCraft Here</button>
+          <button type="button" class="btn" id="startBtn">Start Server</button>
+          <button type="button" class="btn btn-danger" id="stopBtn">Stop Server</button>
+        </div>
       </div>
-      <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
-        <button type="button" class="btn btn-outline" id="copyWssBtn">Copy wss://</button>
-        <button type="button" class="btn btn-warning" id="embedGameBtn">Play GriijXCraft Here</button>
-        <button type="button" class="btn" id="startBtn">Start Server</button>
-        <button type="button" class="btn btn-danger" id="stopBtn">Stop Server</button>
+
+      <div class="input-row" style="margin-top: 1rem;">
+        <input type="text" id="wssUrlInput" value="wss://ubiquitous-guide-69g7r947xq67cxr9v-8080.app.github.dev" />
+        <button type="button" class="btn btn-outline btn-sm" id="updateUrlBtn">Save URL</button>
       </div>
     </div>
 
-    <!-- Live Console -->
     <div class="card">
       <h3 style="margin-bottom: 0.8rem;">Live Real-Time Server Console</h3>
       <div class="terminal" id="consoleOutput"></div>
       <div class="input-row">
-        <input type="text" id="cmdInput" placeholder="Send real Minecraft command (e.g., op YourName, gamemode 1 YourName)..." />
+        <input type="text" id="cmdInput" placeholder="Send command (e.g., op YourName, gamemode 1 YourName)..." />
         <button type="button" class="btn" id="sendCmdBtn">Send</button>
       </div>
     </div>
 
-    <!-- Embedded GriijXCraft v2 Window -->
     <div class="card" id="gameCard" style="display: none;">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1rem;">
         <div>
           <h3>GriijXCraft v2 — Embedded Client</h3>
-          <p style="font-size: 0.85rem;">Click <strong>Copy wss://</strong>, then go to <strong>Multiplayer &rarr; Direct Connect</strong> inside the game below.</p>
+          <p style="font-size: 0.85rem;">Copy your <strong>wss://</strong> address and paste it into <strong>Multiplayer &rarr; Direct Connect</strong>.</p>
         </div>
         <div style="display: flex; gap: 0.6rem;">
           <button type="button" class="btn btn-outline btn-sm" id="copyGameWssBtn">Copy wss://</button>
-          <a href="./GriijXCraft_Client_v2.html" target="_blank" rel="noopener" class="btn btn-warning btn-sm">Open Fullscreen</a>
-          <button type="button" class="btn btn-danger btn-sm" id="closeGameBtn">Close Game</button>
+          <a href="./GriijXCraft_Client_v2.html" target="_blank" rel="noopener" class="btn btn-warning btn-sm">Fullscreen</a>
+          <button type="button" class="btn btn-danger btn-sm" id="closeGameBtn">Close</button>
         </div>
       </div>
       <iframe id="grijxFrame" class="game-frame" src="about:blank" allowfullscreen></iframe>
@@ -67,19 +68,26 @@
 
   <script>
     document.addEventListener('DOMContentLoaded', function () {
-      const WSS_URL = 'wss://ubiquitous-guide-69g7r947xq67cxr9v-8080.app.github.dev';
-      const API_URL = WSS_URL.replace('wss://', 'https://');
+      const defaultWss = 'wss://ubiquitous-guide-69g7r947xq67cxr9v-8080.app.github.dev';
+      let currentWss = localStorage.getItem('ec_wss_url') || defaultWss;
 
+      const wssInput = document.getElementById('wssUrlInput');
       const statusBadge = document.getElementById('statusBadge');
       const consoleBox = document.getElementById('consoleOutput');
       const cmdInput = document.getElementById('cmdInput');
-      const copyBtn = document.getElementById('copyWssBtn');
-      const copyGameBtn = document.getElementById('copyGameWssBtn');
+      const startBtn = document.getElementById('startBtn');
+      const stopBtn = document.getElementById('stopBtn');
       const gameCard = document.getElementById('gameCard');
       const grijxFrame = document.getElementById('grijxFrame');
 
+      wssInput.value = currentWss;
+
+      function getApiUrl() {
+        return currentWss.replace(/^wss:\/\//, 'https://').replace(/^ws:\/\//, 'http://').replace(/\/$/, '');
+      }
+
       function refreshStatus() {
-        fetch(API_URL + '/api/status')
+        fetch(getApiUrl() + '/api/status')
           .then(function (res) { return res.json(); })
           .then(function (data) {
             statusBadge.innerText = data.status;
@@ -89,6 +97,9 @@
                 : data.status === 'STARTING'
                 ? 'var(--warning)'
                 : 'var(--danger)';
+
+            startBtn.disabled = (data.status === 'ONLINE' || data.status === 'STARTING');
+            stopBtn.disabled = (data.status === 'OFFLINE');
 
             consoleBox.innerHTML = '';
             (data.logs || []).forEach(function (line) {
@@ -101,22 +112,35 @@
           .catch(function () {
             statusBadge.innerText = 'CODESPACE SLEEPING';
             statusBadge.style.color = 'var(--danger)';
+            startBtn.disabled = false;
+            stopBtn.disabled = false;
           });
       }
 
-      document.getElementById('startBtn').addEventListener('click', function () {
-        fetch(API_URL + '/api/start', { method: 'POST' }).then(refreshStatus);
+      document.getElementById('updateUrlBtn').addEventListener('click', function () {
+        const val = wssInput.value.trim();
+        if (!val) return;
+        currentWss = val.startsWith('wss://') || val.startsWith('ws://') ? val : 'wss://' + val;
+        wssInput.value = currentWss;
+        localStorage.setItem('ec_wss_url', currentWss);
+        refreshStatus();
       });
 
-      document.getElementById('stopBtn').addEventListener('click', function () {
-        fetch(API_URL + '/api/stop', { method: 'POST' }).then(refreshStatus);
+      startBtn.addEventListener('click', function () {
+        startBtn.disabled = true;
+        fetch(getApiUrl() + '/api/start', { method: 'POST' }).then(refreshStatus);
+      });
+
+      stopBtn.addEventListener('click', function () {
+        stopBtn.disabled = true;
+        fetch(getApiUrl() + '/api/stop', { method: 'POST' }).then(refreshStatus);
       });
 
       function sendCommand() {
         const cmd = cmdInput.value.trim();
         if (!cmd) return;
         cmdInput.value = '';
-        fetch(API_URL + '/api/command', {
+        fetch(getApiUrl() + '/api/command', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ command: cmd })
@@ -128,22 +152,15 @@
         if (e.key === 'Enter') sendCommand();
       });
 
-      function copyAddress(btnElement) {
-        navigator.clipboard.writeText(WSS_URL).then(function () {
-          btnElement.innerText = 'Copied!';
-          setTimeout(function () {
-            btnElement.innerText = 'Copy wss://';
-          }, 2000);
+      function copyWss(btn) {
+        navigator.clipboard.writeText(currentWss).then(function () {
+          btn.innerText = 'Copied!';
+          setTimeout(function () { btn.innerText = 'Copy wss://'; }, 1800);
         });
       }
 
-      copyBtn.addEventListener('click', function () {
-        copyAddress(copyBtn);
-      });
-
-      copyGameBtn.addEventListener('click', function () {
-        copyAddress(copyGameBtn);
-      });
+      document.getElementById('copyWssBtn').addEventListener('click', function () { copyWss(this); });
+      document.getElementById('copyGameWssBtn').addEventListener('click', function () { copyWss(this); });
 
       document.getElementById('embedGameBtn').addEventListener('click', function () {
         gameCard.style.display = 'block';
