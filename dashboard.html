@@ -18,153 +18,105 @@
   </nav>
 
   <div class="container">
-    <!-- Real Server Connection Bar -->
-    <div class="card">
-      <h3 style="margin-bottom: 0.5rem;">Connect Real Backend Server (wss://)</h3>
-      <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem;">
-        Paste your real EaglerXServer WebSocket address (from Hugging Face, Pterodactyl, or Railway) to test live connection and play.
-      </p>
-      <div class="input-row">
-        <input type="text" id="realWssInput" placeholder="wss://your-server.hf.space" />
-        <button type="button" class="btn" id="saveWssBtn">Connect Server</button>
-      </div>
-    </div>
-
-    <!-- Server Status & Controls -->
     <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
       <div>
-        <h2>Server: <span id="serverTitle">Not Connected</span></h2>
+        <h2>Your Eaglercraft Server</h2>
         <p style="color: var(--muted); font-size: 0.9rem;">
-          Real-Time WebSocket: <strong id="statusBadge" style="color: var(--danger);">DISCONNECTED</strong> • <span id="versionBadge">Paper 1.8.8</span>
+          Status: <strong id="statusBadge" style="color: var(--danger);">CHECKING...</strong> • Paper 1.8.8 + EaglerXServer
+        </p>
+        <p style="color: var(--primary); font-family: monospace; font-size: 0.85rem; margin-top: 0.3rem;">
+          wss://ubiquitous-guide-69g7r947xq67cxr9v-8080.app.github.dev
         </p>
       </div>
       <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
-        <button type="button" class="btn btn-outline" id="copyDashWss">Copy wss://</button>
-        <button type="button" class="btn" id="pingWssBtn">Ping Live Server</button>
-        <button type="button" class="btn btn-warning" id="launchGameBtn">Launch Eaglercraft</button>
+        <button type="button" class="btn btn-outline" id="copyWssBtn">Copy wss://</button>
+        <a href="client.html" target="_blank" class="btn btn-warning">Play Custom Client</a>
+        <button type="button" class="btn" id="startBtn">Start Server</button>
+        <button type="button" class="btn btn-danger" id="stopBtn">Stop Server</button>
       </div>
     </div>
 
-    <!-- Real-Time Connection Log -->
     <div class="card">
-      <h3 style="margin-bottom: 0.8rem;">Real-Time WebSocket &amp; Server Log</h3>
-      <div class="terminal" id="consoleOutput">
-        <p class="log-info">[System] Enter your real wss:// server URL above and click "Connect Server".</p>
+      <h3 style="margin-bottom: 0.8rem;">Live Real-Time Server Console</h3>
+      <div class="terminal" id="consoleOutput"></div>
+      <div class="input-row">
+        <input type="text" id="cmdInput" placeholder="Send real Minecraft command (e.g., op YourName, gamemode 1 YourName)..." />
+        <button type="button" class="btn" id="sendCmdBtn">Send</button>
       </div>
-    </div>
-
-    <!-- Embedded Playable Eaglercraft Window -->
-    <div class="card" id="gameContainer" style="display: none;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h3>Live Eaglercraft Client</h3>
-        <button type="button" class="btn btn-danger btn-sm" id="closeGameBtn">Close Game</button>
-      </div>
-      <p style="color: var(--muted); font-size: 0.85rem; margin-bottom: 0.8rem;">
-        Copy your <strong>wss://</strong> address above and paste it into <strong>Multiplayer &rarr; Direct Connect</strong> inside the game below.
-      </p>
-      <iframe id="eaglerFrame" src="" style="width: 100%; height: 540px; border: 1px solid var(--border); border-radius: 8px; background: #000;" allowfullscreen></iframe>
     </div>
   </div>
 
   <script>
     document.addEventListener('DOMContentLoaded', function () {
-      const wssInput = document.getElementById('realWssInput');
-      const serverTitle = document.getElementById('serverTitle');
+      const API_URL = 'https://github.dev';
+      const WSS_URL = 'wss://ubiquitous-guide-69g7r947xq67cxr9v-8080.app.github.dev';
+
       const statusBadge = document.getElementById('statusBadge');
       const consoleBox = document.getElementById('consoleOutput');
-      const copyDashBtn = document.getElementById('copyDashWss');
-      const gameContainer = document.getElementById('gameContainer');
-      const eaglerFrame = document.getElementById('eaglerFrame');
+      const cmdInput = document.getElementById('cmdInput');
+      const copyBtn = document.getElementById('copyWssBtn');
 
-      let activeWss = localStorage.getItem('ec_real_wss') || '';
-      const savedVersion = localStorage.getItem('ec_version') || 'Paper 1.8.8';
-      document.getElementById('versionBadge').innerText = savedVersion;
+      function refreshStatus() {
+        fetch(API_URL + '/api/status')
+          .then((res) => res.json())
+          .then((data) => {
+            statusBadge.innerText = data.status;
+            statusBadge.style.color =
+              data.status === 'ONLINE'
+                ? 'var(--primary)'
+                : data.status === 'STARTING'
+                ? 'var(--warning)'
+                : 'var(--danger)';
 
-      function addLog(text, type) {
-        const line = document.createElement('p');
-        if (type) line.className = type;
-        line.innerText = '[' + new Date().toLocaleTimeString() + '] ' + text;
-        consoleBox.appendChild(line);
-        consoleBox.scrollTop = consoleBox.scrollHeight;
-      }
-
-      // Real WebSocket Handshake Test
-      function testRealWebSocket(url) {
-        if (!url) {
-          addLog('No wss:// URL provided.', 'log-warn');
-          return;
-        }
-        if (!url.startsWith('wss://') && !url.startsWith('ws://')) {
-          url = 'wss://' + url;
-        }
-
-        activeWss = url;
-        localStorage.setItem('ec_real_wss', activeWss);
-        wssInput.value = activeWss;
-        serverTitle.innerText = activeWss;
-
-        statusBadge.innerText = 'CONNECTING...';
-        statusBadge.style.color = 'var(--warning)';
-        addLog('Opening real WebSocket handshake to ' + activeWss + '...', 'log-info');
-
-        try {
-          const socket = new WebSocket(activeWss);
-
-          socket.onopen = function () {
-            statusBadge.innerText = 'ONLINE (LIVE)';
-            statusBadge.style.color = 'var(--primary)';
-            addLog('SUCCESS: Connected to real EaglerXServer at ' + activeWss, 'log-success');
-            socket.close();
-          };
-
-          socket.onerror = function () {
-            statusBadge.innerText = 'OFFLINE / BLOCKED';
+            consoleBox.innerHTML = '';
+            (data.logs || []).forEach((line) => {
+              const p = document.createElement('p');
+              p.innerText = line;
+              consoleBox.appendChild(p);
+            });
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+          })
+          .catch(() => {
+            statusBadge.innerText = 'CODESPACE SLEEPING';
             statusBadge.style.color = 'var(--danger)';
-            addLog('ERROR: Could not reach ' + activeWss + '. Ensure your backend container is running and uses SSL (wss://).', 'log-warn');
-          };
-        } catch (err) {
-          statusBadge.innerText = 'INVALID URL';
-          statusBadge.style.color = 'var(--danger)';
-          addLog('Invalid WebSocket URL format.', 'log-warn');
-        }
+          });
       }
 
-      if (activeWss) {
-        testRealWebSocket(activeWss);
+      document.getElementById('startBtn').addEventListener('click', function () {
+        fetch(API_URL + '/api/start', { method: 'POST' }).then(refreshStatus);
+      });
+
+      document.getElementById('stopBtn').addEventListener('click', function () {
+        fetch(API_URL + '/api/stop', { method: 'POST' }).then(refreshStatus);
+      });
+
+      function sendCommand() {
+        const cmd = cmdInput.value.trim();
+        if (!cmd) return;
+        cmdInput.value = '';
+        fetch(API_URL + '/api/command', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command: cmd })
+        }).then(refreshStatus);
       }
 
-      document.getElementById('saveWssBtn').addEventListener('click', function () {
-        testRealWebSocket(wssInput.value.trim());
+      document.getElementById('sendCmdBtn').addEventListener('click', sendCommand);
+      cmdInput.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') sendCommand();
       });
 
-      document.getElementById('pingWssBtn').addEventListener('click', function () {
-        testRealWebSocket(activeWss || wssInput.value.trim());
-      });
-
-      copyDashBtn.addEventListener('click', function () {
-        if (!activeWss) return;
-        navigator.clipboard.writeText(activeWss).then(function () {
-          copyDashBtn.innerText = 'Copied!';
-          setTimeout(function () {
-            copyDashBtn.innerText = 'Copy wss://';
+      copyBtn.addEventListener('click', function () {
+        navigator.clipboard.writeText(WSS_URL).then(() => {
+          copyBtn.innerText = 'Copied!';
+          setTimeout(() => {
+            copyBtn.innerText = 'Copy wss://';
           }, 2000);
         });
       });
 
-      // Launch Eaglercraft Client inside the Control Panel
-      document.getElementById('launchGameBtn').addEventListener('click', function () {
-        addLog('Loading Eaglercraft Web Client...', 'log-info');
-        gameContainer.style.display = 'block';
-        // Points to eaglercraft.html if uploaded to your project
-        eaglerFrame.src = 'eaglercraft.html';
-        gameContainer.scrollIntoView({ behavior: 'smooth' });
-      });
-
-      document.getElementById('closeGameBtn').addEventListener('click', function () {
-        eaglerFrame.src = '';
-        gameContainer.style.display = 'none';
-        addLog('Closed embedded Eaglercraft client.', 'log-warn');
-      });
+      refreshStatus();
+      setInterval(refreshStatus, 2500);
     });
   </script>
 </body>
