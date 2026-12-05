@@ -18,10 +18,6 @@
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   background-color: var(--bg);
   color: var(--text);
@@ -81,36 +77,17 @@ nav {
   display: inline-block;
   font-size: 0.92rem;
   text-align: center;
+  transition: transform 0.08s ease, opacity 0.15s ease;
 }
 
-.btn:hover {
-  background: var(--primary-hover);
-}
-
-.btn-outline {
-  background: transparent;
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-
-.btn-outline:hover {
-  background: var(--surface-hover);
-}
-
-.btn-danger {
-  background: var(--danger);
-  color: #fff;
-}
-
-.btn-warning {
-  background: var(--warning);
-  color: #111;
-}
-
-.btn-sm {
-  padding: 0.45rem 0.9rem;
-  font-size: 0.85rem;
-}
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn:hover { background: var(--primary-hover); }
+.btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.btn-outline:hover { background: var(--surface-hover); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-warning { background: var(--warning); color: #111; }
+.btn-sm { padding: 0.45rem 0.9rem; font-size: 0.85rem; }
 
 .hero {
   text-align: center;
@@ -131,44 +108,14 @@ nav {
   margin-bottom: 1.2rem;
 }
 
-.hero h1 {
-  font-size: 2.8rem;
-  font-weight: 800;
-  line-height: 1.15;
-  margin-bottom: 1.2rem;
-}
+.hero h1 { font-size: 2.8rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.2rem; }
+.hero p { color: var(--muted); font-size: 1.1rem; max-width: 650px; margin: 0 auto 2rem; }
+.hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
 
-.hero p {
-  color: var(--muted);
-  font-size: 1.1rem;
-  max-width: 650px;
-  margin: 0 auto 2rem;
-}
-
-.hero-buttons {
-  display: flex;
-  gap: 1rem;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.section,
-.container {
-  padding: 3.2rem 8%;
+.section, .container {
+  padding: 3rem 8%;
   max-width: 1180px;
   margin: 0 auto;
-}
-
-.section-title {
-  text-align: center;
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
-}
-
-.section-sub {
-  text-align: center;
-  color: var(--muted);
-  margin-bottom: 2.5rem;
 }
 
 .grid-3 {
@@ -185,61 +132,10 @@ nav {
   margin-bottom: 1.5rem;
 }
 
-.card:hover {
-  border-color: var(--primary);
-}
+.card h3 { margin-bottom: 0.6rem; font-size: 1.2rem; }
+.card p { color: var(--muted); font-size: 0.95rem; }
 
-.card h3 {
-  margin-bottom: 0.6rem;
-  font-size: 1.2rem;
-}
-
-.card p {
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-.plan-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  margin-bottom: 0;
-}
-
-.plan-card.featured {
-  border: 2px solid var(--primary);
-}
-
-.price {
-  font-size: 2.2rem;
-  font-weight: 800;
-  margin: 0.8rem 0;
-}
-
-.price span {
-  font-size: 0.95rem;
-  color: var(--muted);
-  font-weight: 400;
-}
-
-.plan-features {
-  list-style: none;
-  margin: 1rem 0 1.6rem;
-}
-
-.plan-features li {
-  padding: 0.45rem 0;
-  color: var(--muted);
-  border-bottom: 1px solid rgba(36, 48, 74, 0.5);
-  font-size: 0.95rem;
-}
-
-.plan-features li strong {
-  color: var(--text);
-}
-
-input[type="text"],
-select {
+input[type="text"] {
   width: 100%;
   padding: 0.7rem;
   border-radius: 8px;
@@ -249,17 +145,14 @@ select {
   font-size: 0.95rem;
 }
 
-.input-row {
-  display: flex;
-  gap: 0.6rem;
-}
+.input-row { display: flex; gap: 0.6rem; }
 
 .terminal {
   background: #060910;
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 1rem;
-  height: 260px;
+  height: 280px;
   overflow-y: auto;
   font-family: monospace;
   font-size: 0.88rem;
@@ -267,9 +160,7 @@ select {
   margin-bottom: 0.8rem;
 }
 
-.terminal p {
-  margin-bottom: 0.3rem;
-}
+.terminal p { margin-bottom: 0.3rem; }
 
 .game-frame {
   width: 100%;
