@@ -14,11 +14,12 @@
       <a href="index.html">Home</a>
       <a href="dashboard.html" class="active">Control Panel</a>
       <a href="status.html">Server Status</a>
-      <a href="GrijXCraft_Client_v2.html" target="_blank" class="btn btn-warning">Play Custom Client</a>
+      <a href="client.html" target="_blank" class="btn btn-warning">Fullscreen GRIJXCRAFT</a>
     </div>
   </nav>
 
   <div class="container">
+    <!-- Server Header & Controls -->
     <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
       <div>
         <h2>Your Eaglercraft Server</h2>
@@ -31,12 +32,13 @@
       </div>
       <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
         <button type="button" class="btn btn-outline" id="copyWssBtn">Copy wss://</button>
-        <a href="GrijXCraft_Client_v2.html" target="_blank" class="btn btn-warning">Launch Custom Client</a>
+        <button type="button" class="btn btn-warning" id="embedGameBtn">Play GRIJXCRAFT Here</button>
         <button type="button" class="btn" id="startBtn">Start Server</button>
         <button type="button" class="btn btn-danger" id="stopBtn">Stop Server</button>
       </div>
     </div>
 
+    <!-- Live Console -->
     <div class="card">
       <h3 style="margin-bottom: 0.8rem;">Live Real-Time Server Console</h3>
       <div class="terminal" id="consoleOutput"></div>
@@ -44,6 +46,22 @@
         <input type="text" id="cmdInput" placeholder="Send real Minecraft command (e.g., op YourName, gamemode 1 YourName)..." />
         <button type="button" class="btn" id="sendCmdBtn">Send</button>
       </div>
+    </div>
+
+    <!-- Embedded GRIJXCRAFT Game Window -->
+    <div class="card" id="gameCard" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1rem;">
+        <div>
+          <h3>GRIJXCRAFT — Embedded Client</h3>
+          <p style="font-size: 0.85rem;">Click <strong>Copy wss://</strong>, then go to <strong>Multiplayer &rarr; Direct Connect</strong> inside the game below.</p>
+        </div>
+        <div style="display: flex; gap: 0.6rem;">
+          <button type="button" class="btn btn-outline btn-sm" id="copyGameWssBtn">Copy wss://</button>
+          <a href="client.html" target="_blank" class="btn btn-warning btn-sm">Open Fullscreen</a>
+          <button type="button" class="btn btn-danger btn-sm" id="closeGameBtn">Close Game</button>
+        </div>
+      </div>
+      <iframe id="grijxFrame" class="game-frame" src="" allowfullscreen></iframe>
     </div>
   </div>
 
@@ -56,6 +74,9 @@
       const consoleBox = document.getElementById('consoleOutput');
       const cmdInput = document.getElementById('cmdInput');
       const copyBtn = document.getElementById('copyWssBtn');
+      const copyGameBtn = document.getElementById('copyGameWssBtn');
+      const gameCard = document.getElementById('gameCard');
+      const grijxFrame = document.getElementById('grijxFrame');
 
       function refreshStatus() {
         fetch(API_URL + '/api/status')
@@ -107,13 +128,33 @@
         if (e.key === 'Enter') sendCommand();
       });
 
-      copyBtn.addEventListener('click', function () {
+      function copyAddress(btnElement) {
         navigator.clipboard.writeText(WSS_URL).then(function () {
-          copyBtn.innerText = 'Copied!';
+          btnElement.innerText = 'Copied!';
           setTimeout(function () {
-            copyBtn.innerText = 'Copy wss://';
+            btnElement.innerText = 'Copy wss://';
           }, 2000);
         });
+      }
+
+      copyBtn.addEventListener('click', function () {
+        copyAddress(copyBtn);
+      });
+
+      copyGameBtn.addEventListener('click', function () {
+        copyAddress(copyGameBtn);
+      });
+
+      // Load GRIJXCRAFT inside the dashboard
+      document.getElementById('embedGameBtn').addEventListener('click', function () {
+        gameCard.style.display = 'block';
+        grijxFrame.src = 'client.html';
+        gameCard.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('closeGameBtn').addEventListener('click', function () {
+        grijxFrame.src = '';
+        gameCard.style.display = 'none';
       });
 
       refreshStatus();
