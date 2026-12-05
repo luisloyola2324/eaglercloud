@@ -14,7 +14,7 @@
       <a href="./index.html">Home</a>
       <a href="./dashboard.html">Control Panel</a>
       <a href="./status.html" class="active">Server Status</a>
-      <a href="./GriijXCraft_Client_v2.html" target="_blank" rel="noopener" class="btn btn-warning">Play GriijXCraft</a>
+      <a href="./GriijXCraft_Client_v2.html" target="_blank" rel="noopener" class="btn btn-warning">Play GriijXCraft v2</a>
     </div>
   </nav>
 
@@ -26,7 +26,7 @@
       </p>
 
       <div class="input-row">
-        <input type="text" id="ipInput" value="wss://ubiquitous-guide-69g7r947xq67cxr9v-8080.app.github.dev" placeholder="Enter wss:// URL or server IP..." />
+        <input type="text" id="ipInput" value="wss://ubiquitous-guide-69g7r947xq67cxr9v-8080.app.github.dev" />
         <button type="button" class="btn" id="checkBtn">Check Status</button>
       </div>
 
@@ -45,52 +45,28 @@
         if (!raw) return;
 
         resultBox.style.display = 'block';
-        resultBox.innerHTML = '';
-
-        const loadingP = document.createElement('p');
-        loadingP.style.color = 'var(--muted)';
-        loadingP.innerText = 'Checking ' + raw + '...';
-        resultBox.appendChild(loadingP);
+        resultBox.innerHTML = '<p style="color: var(--muted);">Checking ' + raw + '...</p>';
 
         if (raw.startsWith('wss://') || raw.startsWith('ws://')) {
           try {
             const ws = new WebSocket(raw);
             const timer = setTimeout(function () {
               ws.close();
-              resultBox.innerHTML = '';
-              const timeoutP = document.createElement('p');
-              timeoutP.style.color = 'var(--danger)';
-              timeoutP.style.fontWeight = 'bold';
-              timeoutP.innerText = 'STATUS: OFFLINE (Connection Timed Out)';
-              resultBox.appendChild(timeoutP);
+              resultBox.innerHTML = '<p style="color: var(--danger); font-weight: bold;">STATUS: OFFLINE (Timed Out)</p>';
             }, 4000);
 
             ws.onopen = function () {
               clearTimeout(timer);
               ws.close();
-              resultBox.innerHTML = '';
-              const onlineP = document.createElement('p');
-              onlineP.style.color = 'var(--primary)';
-              onlineP.style.fontWeight = 'bold';
-              onlineP.innerText = 'STATUS: ONLINE (WebSocket Ready for GriijXCraft v2!)';
-              resultBox.appendChild(onlineP);
+              resultBox.innerHTML = '<p style="color: var(--primary); font-weight: bold;">STATUS: ONLINE (Ready for GriijXCraft v2!)</p>';
             };
 
             ws.onerror = function () {
               clearTimeout(timer);
-              resultBox.innerHTML = '';
-              const errP = document.createElement('p');
-              errP.style.color = 'var(--danger)';
-              errP.style.fontWeight = 'bold';
-              errP.innerText = 'STATUS: OFFLINE (Start the server in Control Panel first)';
-              resultBox.appendChild(errP);
+              resultBox.innerHTML = '<p style="color: var(--danger); font-weight: bold;">STATUS: OFFLINE (Start server in Control Panel first)</p>';
             };
           } catch (e) {
-            resultBox.innerHTML = '';
-            const badP = document.createElement('p');
-            badP.style.color = 'var(--danger)';
-            badP.innerText = 'Invalid wss:// URL format.';
-            resultBox.appendChild(badP);
+            resultBox.innerHTML = '<p style="color: var(--danger);">Invalid wss:// URL format.</p>';
           }
           return;
         }
@@ -98,40 +74,16 @@
         fetch('https://' + 'api.mcsrvstat.us/3/' + encodeURIComponent(raw))
           .then(function (res) { return res.json(); })
           .then(function (data) {
-            resultBox.innerHTML = '';
             if (data.online) {
-              const onlinePlayers = data.players ? data.players.online : 0;
-              const maxPlayers = data.players ? data.players.max : 0;
-              const version = data.version || 'Unknown';
-
-              const statusP = document.createElement('p');
-              statusP.style.color = 'var(--primary)';
-              statusP.style.fontWeight = 'bold';
-              statusP.innerText = 'STATUS: ONLINE';
-
-              const playersP = document.createElement('p');
-              playersP.innerText = 'Players: ' + onlinePlayers + ' / ' + maxPlayers;
-
-              const versionP = document.createElement('p');
-              versionP.innerText = 'Version: ' + version;
-
-              resultBox.appendChild(statusP);
-              resultBox.appendChild(playersP);
-              resultBox.appendChild(versionP);
+              const online = data.players ? data.players.online : 0;
+              const max = data.players ? data.players.max : 0;
+              resultBox.innerHTML = '<p style="color: var(--primary); font-weight: bold;">STATUS: ONLINE (' + online + '/' + max + ')</p>';
             } else {
-              const offlineP = document.createElement('p');
-              offlineP.style.color = 'var(--danger)';
-              offlineP.style.fontWeight = 'bold';
-              offlineP.innerText = 'STATUS: OFFLINE or Unreachable';
-              resultBox.appendChild(offlineP);
+              resultBox.innerHTML = '<p style="color: var(--danger); font-weight: bold;">STATUS: OFFLINE</p>';
             }
           })
           .catch(function () {
-            resultBox.innerHTML = '';
-            const errP = document.createElement('p');
-            errP.style.color = 'var(--danger)';
-            errP.innerText = 'Error reaching status API.';
-            resultBox.appendChild(errP);
+            resultBox.innerHTML = '<p style="color: var(--danger);">Error reaching status API.</p>';
           });
       }
 
