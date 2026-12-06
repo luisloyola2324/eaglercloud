@@ -1,181 +1,178 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control Panel — EaglerCloud 1.12.2</title>
-  <link rel="stylesheet" href="./style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EaglerCloud Dashboard</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #1e1e1e;
+      color: #ffffff;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { color: #4CAF50; }
+    .panel {
+      background-color: #2d2d2d;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    }
+    input[type="text"] {
+      padding: 10px;
+      width: 300px;
+      border-radius: 5px;
+      border: 1px solid #555;
+      background-color: #333;
+      color: white;
+      margin-right: 10px;
+    }
+    button {
+      padding: 10px 15px;
+      margin: 5px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.2s;
+    }
+    .btn-green { background-color: #4CAF50; color: white; }
+    .btn-green:hover { background-color: #45a049; }
+    .btn-red { background-color: #f44336; color: white; }
+    .btn-red:hover { background-color: #da190b; }
+    .btn-blue { background-color: #008CBA; color: white; }
+    .btn-blue:hover { background-color: #007bb5; }
+    
+    #console {
+      background-color: #000000;
+      color: #00ff00;
+      font-family: 'Courier New', Courier, monospace;
+      height: 250px;
+      overflow-y: scroll;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #555;
+    }
+  </style>
 </head>
 <body>
 
-  <nav>
-    <a href="./index.html" class="logo">Eagler<span>Cloud</span></a>
-    <div class="nav-links">
-      <a href="./index.html">Home</a>
-      <a href="./dashboard.html" class="active">Control Panel</a>
-      <a href="./status.html">Server Status</a>
-      <a href="./GriijXCraft_Client_v2.html" target="_blank" rel="noopener" class="btn btn-warning">Fullscreen GriijXCraft</a>
-    </div>
-  </nav>
+  <h1>EaglerCloud Manager</h1>
 
-  <div class="container">
-    <div class="card">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-        <div>
-          <h2>Your Eaglercraft 1.12.2 Server</h2>
-          <p style="color: var(--muted); font-size: 0.9rem;">
-            Status: <strong id="statusBadge" style="color: var(--warning);">CONNECTING...</strong> • Paper 1.12.2 + EaglercraftXServer
-          </p>
-        </div>
-        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
-          <button type="button" class="btn btn-outline" id="copyWssBtn">Copy wss://</button>
-          <button type="button" class="btn btn-warning" id="embedGameBtn">Play GriijXCraft Here</button>
-          <button type="button" class="btn" id="startBtn">Start Server</button>
-          <button type="button" class="btn btn-danger" id="stopBtn">Stop Server</button>
-        </div>
-      </div>
+  <!-- Connection Panel -->
+  <div class="panel">
+    <h3>1. Connect to Codespace</h3>
+    <p>Enter your active Codespace forwarded URL for port 8080 (e.g. <i>https://ubiquitous-guide-1234.github.dev</i>):</p>
+    <input type="text" id="backendUrl" placeholder="https://...github.dev">
+    <button class="btn-blue" onclick="checkStatus()">Refresh Status</button>
+    <p>Status: <strong id="statusText" style="color: #ff9800;">Waiting for URL...</strong></p>
+  </div>
 
-      <div class="input-row" style="margin-top: 1rem;">
-        <input type="text" id="wssUrlInput" value="wss://ubiquitous-guide-69g7r947xq67cxr9v-8080.app.github.dev" />
-        <button type="button" class="btn btn-outline btn-sm" id="updateUrlBtn">Save URL</button>
-      </div>
-    </div>
+  <!-- Server Controls -->
+  <div class="panel">
+    <h3>2. Server Controls</h3>
+    <button class="btn-green" onclick="sendAction('/api/start')">Start Server</button>
+    <button class="btn-red" onclick="sendAction('/api/stop')">Stop Server</button>
+  </div>
 
-    <div class="card">
-      <h3 style="margin-bottom: 0.8rem;">Live Real-Time Server Console</h3>
-      <div class="terminal" id="consoleOutput"></div>
-      <div class="input-row">
-        <input type="text" id="cmdInput" placeholder="Send command (e.g., op YourName, gamemode 1 YourName)..." />
-        <button type="button" class="btn" id="sendCmdBtn">Send</button>
-      </div>
-    </div>
+  <!-- Quick Commands Panel -->
+  <div class="panel">
+    <h3>3. Quick Commands</h3>
+    <button class="btn-blue" onclick="sendCommand('time set day')">Day Time</button>
+    <button class="btn-blue" onclick="sendCommand('time set night')">Night Time</button>
+    <button class="btn-blue" onclick="sendCommand('weather clear')">Clear Weather</button>
+    <button class="btn-blue" onclick="sendCommand('gamemode 1 @a')">Creative (All)</button>
+    <button class="btn-blue" onclick="sendCommand('gamemode 0 @a')">Survival (All)</button>
+    
+    <br><br>
+    <input type="text" id="customCommand" placeholder="Custom command (e.g. op Luis_Loyol)">
+    <button class="btn-green" onclick="sendCustomCommand()">Send Command</button>
+  </div>
 
-    <div class="card" id="gameCard" style="display: none;">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1rem;">
-        <div>
-          <h3>GriijXCraft v2 (1.12.2) — Embedded Client</h3>
-          <p style="font-size: 0.85rem;">Copy your <strong>wss://</strong> address and paste it into <strong>Multiplayer &rarr; Direct Connect</strong>.</p>
-        </div>
-        <div style="display: flex; gap: 0.6rem;">
-          <button type="button" class="btn btn-outline btn-sm" id="copyGameWssBtn">Copy wss://</button>
-          <a href="./GriijXCraft_Client_v2.html" target="_blank" rel="noopener" class="btn btn-warning btn-sm">Fullscreen</a>
-          <button type="button" class="btn btn-danger btn-sm" id="closeGameBtn">Close</button>
-        </div>
-      </div>
-      <iframe id="grijxFrame" class="game-frame" src="about:blank" allowfullscreen></iframe>
-    </div>
+  <!-- Live Console -->
+  <div class="panel">
+    <h3>Live Console Logs</h3>
+    <div id="console">Logs will appear here...</div>
   </div>
 
   <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      const defaultWss = 'wss://ubiquitous-guide-69g7r947xq67cxr9v-8080.app.github.dev';
-      let currentWss = localStorage.getItem('ec_wss_url') || defaultWss;
+    function getUrl() {
+      let url = document.getElementById('backendUrl').value.trim();
+      // Remove trailing slash if present
+      if (url.endsWith('/')) url = url.slice(0, -1);
+      return url;
+    }
 
-      const wssInput = document.getElementById('wssUrlInput');
-      const statusBadge = document.getElementById('statusBadge');
-      const consoleBox = document.getElementById('consoleOutput');
-      const cmdInput = document.getElementById('cmdInput');
-      const startBtn = document.getElementById('startBtn');
-      const stopBtn = document.getElementById('stopBtn');
-      const gameCard = document.getElementById('gameCard');
-      const grijxFrame = document.getElementById('grijxFrame');
+    function checkStatus() {
+      const baseUrl = getUrl();
+      if (!baseUrl) return alert("Please enter your Codespace URL first!");
 
-      wssInput.value = currentWss;
-
-      function getApiUrl() {
-        return currentWss.replace(/^wss:\/\//, 'https://').replace(/^ws:\/\//, 'http://').replace(/\/$/, '');
-      }
-
-      function refreshStatus() {
-        fetch(getApiUrl() + '/api/status')
-          .then(function (res) { return res.json(); })
-          .then(function (data) {
-            statusBadge.innerText = data.status;
-            statusBadge.style.color =
-              data.status === 'ONLINE'
-                ? 'var(--primary)'
-                : data.status === 'STARTING'
-                ? 'var(--warning)'
-                : 'var(--danger)';
-
-            startBtn.disabled = (data.status === 'ONLINE' || data.status === 'STARTING');
-            stopBtn.disabled = (data.status === 'OFFLINE');
-
-            consoleBox.innerHTML = '';
-            (data.logs || []).forEach(function (line) {
-              const p = document.createElement('p');
-              p.innerText = line;
-              consoleBox.appendChild(p);
-            });
-            consoleBox.scrollTop = consoleBox.scrollHeight;
-          })
-          .catch(function () {
-            statusBadge.innerText = 'CODESPACE SLEEPING';
-            statusBadge.style.color = 'var(--danger)';
-            startBtn.disabled = false;
-            stopBtn.disabled = false;
-          });
-      }
-
-      document.getElementById('updateUrlBtn').addEventListener('click', function () {
-        const val = wssInput.value.trim();
-        if (!val) return;
-        currentWss = val.startsWith('wss://') || val.startsWith('ws://') ? val : 'wss://' + val;
-        wssInput.value = currentWss;
-        localStorage.setItem('ec_wss_url', currentWss);
-        refreshStatus();
-      });
-
-      startBtn.addEventListener('click', function () {
-        startBtn.disabled = true;
-        fetch(getApiUrl() + '/api/start', { method: 'POST' }).then(refreshStatus);
-      });
-
-      stopBtn.addEventListener('click', function () {
-        stopBtn.disabled = true;
-        fetch(getApiUrl() + '/api/stop', { method: 'POST' }).then(refreshStatus);
-      });
-
-      function sendCommand() {
-        const cmd = cmdInput.value.trim();
-        if (!cmd) return;
-        cmdInput.value = '';
-        fetch(getApiUrl() + '/api/command', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ command: cmd })
-        }).then(refreshStatus);
-      }
-
-      document.getElementById('sendCmdBtn').addEventListener('click', sendCommand);
-      cmdInput.addEventListener('keypress', function (e) {
-        if (e.key === 'Enter') sendCommand();
-      });
-
-      function copyWss(btn) {
-        navigator.clipboard.writeText(currentWss).then(function () {
-          btn.innerText = 'Copied!';
-          setTimeout(function () { btn.innerText = 'Copy wss://'; }, 1800);
+      fetch(baseUrl + '/api/status')
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('statusText').innerText = data.status;
+          updateLogs(data.logs);
+        })
+        .catch(err => {
+          document.getElementById('statusText').innerText = "ERROR - Cannot Connect";
+          console.error(err);
         });
+    }
+
+    function sendAction(endpoint) {
+      const baseUrl = getUrl();
+      if (!baseUrl) return alert("Please enter your Codespace URL first!");
+
+      fetch(baseUrl + endpoint, { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('statusText').innerText = data.status || "Processing...";
+          setTimeout(checkStatus, 1500);
+        })
+        .catch(err => alert("Error communicating with server."));
+    }
+
+    function sendCommand(cmd) {
+      const baseUrl = getUrl();
+      if (!baseUrl) return alert("Please enter your Codespace URL first!");
+
+      fetch(baseUrl + '/api/command', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ command: cmd })
+      })
+      .then(res => res.json())
+      .then(data => {
+        setTimeout(checkStatus, 500); // refresh logs to see command output
+      })
+      .catch(err => alert("Failed to send command."));
+    }
+
+    function sendCustomCommand() {
+      const input = document.getElementById("customCommand");
+      const cmd = input.value;
+      if (cmd.trim() !== "") {
+        sendCommand(cmd);
+        input.value = ""; 
       }
+    }
 
-      document.getElementById('copyWssBtn').addEventListener('click', function () { copyWss(this); });
-      document.getElementById('copyGameWssBtn').addEventListener('click', function () { copyWss(this); });
+    function updateLogs(logsArray) {
+      const consoleDiv = document.getElementById('console');
+      if (logsArray && logsArray.length > 0) {
+        consoleDiv.innerHTML = logsArray.join('<br>');
+        consoleDiv.scrollTop = consoleDiv.scrollHeight; // Auto-scroll to bottom
+      }
+    }
 
-      document.getElementById('embedGameBtn').addEventListener('click', function () {
-        gameCard.style.display = 'block';
-        grijxFrame.src = './GriijXCraft_Client_v2.html';
-        gameCard.scrollIntoView({ behavior: 'smooth' });
-      });
-
-      document.getElementById('closeGameBtn').addEventListener('click', function () {
-        grijxFrame.src = 'about:blank';
-        gameCard.style.display = 'none';
-      });
-
-      refreshStatus();
-      setInterval(refreshStatus, 2500);
-    });
+    // Auto-refresh status every 3 seconds if URL is present
+    setInterval(() => {
+      if(getUrl() !== "") {
+        checkStatus();
+      }
+    }, 3000);
   </script>
 </body>
 </html>
