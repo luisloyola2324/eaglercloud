@@ -155,13 +155,14 @@
       <!-- Connection & Status -->
       <div class="panel">
         <h3>Connection</h3>
-        <input type="text" id="backendUrl" placeholder="Paste Codespace Forwarded URL here...">
+        <!-- URL IS HARDCODED HERE -->
+        <input type="text" id="backendUrl" value="https://ubiquitous-guide-69g7r947xq67cxr9v-8080.app.github.dev">
         <div class="btn-group">
           <button class="btn-blue" onclick="checkStatus()">Connect / Refresh</button>
         </div>
         <div class="status-indicator">
           <div class="status-dot" id="statusDot"></div>
-          <span id="statusText" style="color: var(--text-muted);">Awaiting Connection...</span>
+          <span id="statusText" style="color: var(--text-muted);">Connecting...</span>
         </div>
       </div>
 
@@ -194,7 +195,7 @@
       <!-- Live Terminal -->
       <div class="panel panel-full">
         <h3>Live Terminal</h3>
-        <div id="console">System standing by...<br>Enter your Codespace URL above to connect.</div>
+        <div id="console">System standing by...<br>Attempting to connect to your Codespace...</div>
       </div>
     </div>
   </div>
@@ -293,6 +294,10 @@
       }
     });
 
+    // Auto-connect instantly on page load
+    checkStatus();
+
+    // Check status every 3 seconds
     setInterval(() => {
       if(getUrl() !== "") {
         checkStatus();
