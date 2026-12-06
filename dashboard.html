@@ -3,121 +3,54 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EaglerCloud | Pro Manager</title>
+  <title>EaglerCloud Panel</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap');
-
     :root {
-      --bg-dark: #0b0f19;
-      --panel-bg: #111827;
-      --border-color: #1f2937;
-      --text-main: #f3f4f6;
-      --text-muted: #9ca3af;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --danger: #ef4444;
+      --bg-dark: #0f172a;
+      --panel-bg: #1e293b;
+      --accent-blue: #38bdf8;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
     }
 
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-dark);
       color: var(--text-main);
       margin: 0;
-      padding: 0;
+      padding: 30px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-height: 100vh;
     }
 
-    /* --- Navigation Bar --- */
-    .navbar {
-      width: 100%;
-      background: rgba(17, 24, 39, 0.8);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      justify-content: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .nav-container {
-      width: 100%;
-      max-width: 1000px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 15px 20px;
-    }
-
-    .brand {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: white;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      letter-spacing: -0.5px;
-    }
-
-    .brand span {
-      color: var(--primary);
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 20px;
-    }
-
-    .nav-links a {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 0.95rem;
-      transition: color 0.2s;
-    }
-
-    .nav-links a:hover, .nav-links a.active {
-      color: var(--primary);
-    }
-
-    /* --- Main Layout --- */
     .container {
       width: 100%;
-      max-width: 1000px;
-      padding: 40px 20px;
-      box-sizing: border-box;
+      max-width: 900px;
     }
 
-    .header-section {
+    h1 {
+      color: var(--accent-blue);
+      text-align: center;
       margin-bottom: 30px;
-    }
-
-    .header-section h2 {
-      margin: 0 0 5px 0;
-      font-size: 1.8rem;
-    }
-
-    .header-section p {
-      margin: 0;
-      color: var(--text-muted);
+      font-size: 2.5rem;
+      letter-spacing: -1px;
     }
 
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 24px;
+      gap: 20px;
     }
 
     .panel {
       background-color: var(--panel-bg);
-      padding: 24px;
-      border-radius: 16px;
-      border: 1px solid var(--border-color);
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+      border: 1px solid #334155;
     }
 
     .panel-full {
@@ -126,40 +59,28 @@
 
     h3 {
       margin-top: 0;
-      font-size: 1.1rem;
-      color: white;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      color: var(--text-main);
+      border-bottom: 2px solid #334155;
+      padding-bottom: 10px;
       margin-bottom: 20px;
     }
 
-    /* --- Modern Inputs --- */
-    .input-group {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 15px;
-    }
-
     input[type="text"] {
-      flex: 1;
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border-color);
-      background-color: #1f2937;
+      width: calc(100% - 24px);
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background-color: #0f172a;
       color: white;
-      font-size: 0.95rem;
-      font-family: 'Inter', sans-serif;
-      transition: all 0.2s;
+      margin-bottom: 15px;
+      font-size: 14px;
     }
 
     input[type="text"]:focus {
       outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+      border-color: var(--accent-blue);
     }
 
-    /* --- Premium Buttons --- */
     .btn-group {
       display: flex;
       gap: 10px;
@@ -167,278 +88,70 @@
     }
 
     button {
-      padding: 10px 18px;
+      padding: 10px 16px;
       border: none;
-      border-radius: 8px;
+      border-radius: 6px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.9rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      font-size: 14px;
       transition: all 0.2s ease;
-      font-family: 'Inter', sans-serif;
+      color: white;
     }
 
-    button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-
-    button:active {
-      transform: translateY(0);
-    }
-
-    .btn-primary { 
-      background: linear-gradient(135deg, #3b82f6, #2563eb); 
-      color: white; 
-    }
+    .btn-blue { background-color: #0ea5e9; }
+    .btn-blue:hover { background-color: #0284c7; }
     
-    .btn-success { 
-      background: linear-gradient(135deg, #10b981, #059669); 
-      color: white; 
-    }
+    .btn-green { background-color: var(--accent-green); }
+    .btn-green:hover { background-color: #16a34a; }
     
-    .btn-danger { 
-      background: linear-gradient(135deg, #ef4444, #dc2626); 
-      color: white; 
+    .btn-red { background-color: var(--accent-red); }
+    .btn-red:hover { background-color: #dc2626; }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+    }
+    .btn-outline:hover {
+      background-color: var(--accent-blue);
+      color: white;
     }
 
-    .btn-secondary {
-      background-color: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: var(--text-main);
-    }
-    
-    .btn-secondary:hover {
-      background-color: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    /* --- Status Indicator --- */
-    .status-badge {
+    .status-indicator {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 12px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-top: 10px;
+      margin-top: 15px;
+      font-size: 15px;
     }
 
     .status-dot {
-      width: 8px;
-      height: 8px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
-      background-color: #f59e0b;
-      box-shadow: 0 0 8px #f59e0b;
+      background-color: #f59e0b; /* yellow for waiting */
     }
 
-    /* --- Pro Terminal --- */
     #console {
-      background-color: #09090b;
+      background-color: #000000;
       color: #a3e635;
-      font-family: 'Fira Code', monospace;
-      height: 350px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      height: 300px;
       overflow-y: auto;
-      padding: 16px;
-      border-radius: 12px;
-      border: 1px solid #27272a;
-      font-size: 0.85rem;
-      line-height: 1.6;
-      box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
-    }
-
-    #console::-webkit-scrollbar {
-      width: 8px;
-    }
-    #console::-webkit-scrollbar-track {
-      background: #09090b; 
-    }
-    #console::-webkit-scrollbar-thumb {
-      background: #3f3f46; 
-      border-radius: 4px;
-    }
-
-    @media (max-width: 768px) {
-      .grid { grid-template-columns: 1fr; }
-      .input-group { flex-direction: column; }
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      font-size: 13px;
+      line-height: 1.5;
     }
   </style>
 </head>
 <body>
 
-  <!-- Navigation Bar -->
-  <nav class="navbar">
-    <div class="nav-container">
-      <div class="brand">
-        ☁️ Eagler<span>Cloud</span>
-      </div>
-      <div class="nav-links">
-        <a href="#" class="active">Dashboard</a>
-        <a href="#console-panel">Terminal</a>
-      </div>
-    </div>
-  </nav>
-
   <div class="container">
-    <div class="header-section">
-      <h2>Server Overview</h2>
-      <p>Manage your Eaglercraft instance and execute commands in real-time.</p>
-    </div>
+    <h1>EaglerCloud Console</h1>
 
     <div class="grid">
-      <!-- Network Settings -->
+      <!-- Connection & Status -->
       <div class="panel">
-        <h3>🔌 Network Connection</h3>
-        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0;">Link your active Codespace forwarding URL (Port 8080).</p>
-        <div class="input-group">
-          <input type="text" id="backendUrl" placeholder="https://ubiquitous-guide...github.dev">
-          <button class="btn-primary" onclick="checkStatus()">Connect</button>
-        </div>
-        <div class="status-badge">
-          <div class="status-dot" id="statusDot"></div>
-          <span id="statusText">Awaiting Connection</span>
-        </div>
-      </div>
-
-      <!-- Power State -->
-      <div class="panel">
-        <h3>⚡ Power State</h3>
-        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0;">Boot or gracefully shutdown the Java backend.</p>
-        <div class="btn-group" style="margin-top: 15px;">
-          <button class="btn-success" onclick="sendAction('/api/start')">▶ Start Instance</button>
-          <button class="btn-danger" onclick="sendAction('/api/stop')">■ Stop Instance</button>
-        </div>
-      </div>
-
-      <!-- Command Center -->
-      <div class="panel panel-full">
-        <h3>🕹️ Command Center</h3>
-        <div class="btn-group" style="margin-bottom: 20px;">
-          <button class="btn-secondary" onclick="sendCommand('time set day')">☀️ Day</button>
-          <button class="btn-secondary" onclick="sendCommand('time set night')">🌙 Night</button>
-          <button class="btn-secondary" onclick="sendCommand('weather clear')">☁️ Clear Weather</button>
-          <button class="btn-secondary" onclick="sendCommand('gamemode 1 @a')">🛠️ Creative (All)</button>
-          <button class="btn-secondary" onclick="sendCommand('gamemode 0 @a')">⚔️ Survival (All)</button>
-        </div>
-        <div class="input-group" style="margin-bottom: 0;">
-          <input type="text" id="customCommand" placeholder="Execute custom command (e.g. /give @a diamond)">
-          <button class="btn-primary" onclick="sendCustomCommand()">Execute</button>
-        </div>
-      </div>
-
-      <!-- Live Terminal -->
-      <div class="panel panel-full" id="console-panel">
-        <h3>💻 Live Terminal Logs</h3>
-        <div id="console">System standing by...<br>Enter your Codespace URL to establish connection.</div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    function getUrl() {
-      let url = document.getElementById('backendUrl').value.trim();
-      if (url.endsWith('/')) url = url.slice(0, -1);
-      return url;
-    }
-
-    function updateStatusUI(statusMsg) {
-      const textEl = document.getElementById('statusText');
-      const dotEl = document.getElementById('statusDot');
-      textEl.innerText = statusMsg;
-      
-      if (statusMsg === 'ONLINE') {
-        dotEl.style.backgroundColor = '#10b981'; // Green
-        dotEl.style.boxShadow = '0 0 8px #10b981';
-      } else if (statusMsg === 'OFFLINE') {
-        dotEl.style.backgroundColor = '#ef4444'; // Red
-        dotEl.style.boxShadow = '0 0 8px #ef4444';
-      } else {
-        dotEl.style.backgroundColor = '#f59e0b'; // Yellow
-        dotEl.style.boxShadow = '0 0 8px #f59e0b';
-      }
-    }
-
-    function checkStatus() {
-      const baseUrl = getUrl();
-      if (!baseUrl) return;
-
-      fetch(baseUrl + '/api/status')
-        .then(res => res.json())
-        .then(data => {
-          updateStatusUI(data.status);
-          updateLogs(data.logs);
-        })
-        .catch(err => {
-          updateStatusUI('ERROR - Offline');
-        });
-    }
-
-    function sendAction(endpoint) {
-      const baseUrl = getUrl();
-      if (!baseUrl) return alert("Please enter your Codespace URL first!");
-
-      fetch(baseUrl + endpoint, { method: 'POST' })
-        .then(res => res.json())
-        .then(data => {
-          updateStatusUI(data.status || "Processing...");
-          setTimeout(checkStatus, 1500);
-        })
-        .catch(err => alert("Error communicating with server."));
-    }
-
-    function sendCommand(cmd) {
-      const baseUrl = getUrl();
-      if (!baseUrl) return alert("Please enter your Codespace URL first!");
-
-      fetch(baseUrl + '/api/command', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ command: cmd })
-      })
-      .then(res => res.json())
-      .then(data => {
-        setTimeout(checkStatus, 500);
-      })
-      .catch(err => alert("Failed to send command."));
-    }
-
-    function sendCustomCommand() {
-      const input = document.getElementById("customCommand");
-      let cmd = input.value;
-      if (cmd.startsWith('/')) cmd = cmd.substring(1); // remove slash if user typed it
-      
-      if (cmd.trim() !== "") {
-        sendCommand(cmd);
-        input.value = ""; 
-      }
-    }
-
-    function updateLogs(logsArray) {
-      const consoleDiv = document.getElementById('console');
-      if (logsArray && logsArray.length > 0) {
-        consoleDiv.innerHTML = logsArray.join('<br>');
-        consoleDiv.scrollTop = consoleDiv.scrollHeight;
-      }
-    }
-
-    // Custom Command on Enter Key
-    document.getElementById("customCommand").addEventListener("keypress", function(event) {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        sendCustomCommand();
-      }
-    });
-
-    setInterval(() => {
-      if(getUrl() !== "") {
-        checkStatus();
-      }
-    }, 3000);
-  </script>
-</body>
-</html>
+        <h3>Connection</h3>
