@@ -129,7 +129,7 @@
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      background-color: #f59e0b; /* yellow for waiting */
+      background-color: #f59e0b;
     }
 
     #console {
@@ -155,3 +155,149 @@
       <!-- Connection & Status -->
       <div class="panel">
         <h3>Connection</h3>
+        <input type="text" id="backendUrl" placeholder="Paste Codespace Forwarded URL here...">
+        <div class="btn-group">
+          <button class="btn-blue" onclick="checkStatus()">Connect / Refresh</button>
+        </div>
+        <div class="status-indicator">
+          <div class="status-dot" id="statusDot"></div>
+          <span id="statusText" style="color: var(--text-muted);">Awaiting Connection...</span>
+        </div>
+      </div>
+
+      <!-- Power Controls -->
+      <div class="panel">
+        <h3>Power Controls</h3>
+        <p style="color: var(--text-muted); margin-top: 0; margin-bottom: 20px; font-size: 14px;">Start or stop your Minecraft server instance.</p>
+        <div class="btn-group">
+          <button class="btn-green" onclick="sendAction('/api/start')">▶ Start Server</button>
+          <button class="btn-red" onclick="sendAction('/api/stop')">■ Stop Server</button>
+        </div>
+      </div>
+
+      <!-- Command Panel -->
+      <div class="panel panel-full">
+        <h3>Command Center</h3>
+        <div class="btn-group" style="margin-bottom: 15px;">
+          <button class="btn-outline" onclick="sendCommand('time set day')">☀️ Day</button>
+          <button class="btn-outline" onclick="sendCommand('time set night')">🌙 Night</button>
+          <button class="btn-outline" onclick="sendCommand('weather clear')">☁️ Clear Weather</button>
+          <button class="btn-outline" onclick="sendCommand('gamemode 1 @a')">🛠️ Creative (All)</button>
+          <button class="btn-outline" onclick="sendCommand('gamemode 0 @a')">⚔️ Survival (All)</button>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <input type="text" id="customCommand" placeholder="Type a custom command (e.g. give @a diamond 64)" style="margin-bottom: 0;">
+          <button class="btn-blue" onclick="sendCustomCommand()">Execute</button>
+        </div>
+      </div>
+
+      <!-- Live Terminal -->
+      <div class="panel panel-full">
+        <h3>Live Terminal</h3>
+        <div id="console">System standing by...<br>Enter your Codespace URL above to connect.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function getUrl() {
+      let url = document.getElementById('backendUrl').value.trim();
+      if (url.endsWith('/')) url = url.slice(0, -1);
+      return url;
+    }
+
+    function updateStatusUI(statusMsg) {
+      const textEl = document.getElementById('statusText');
+      const dotEl = document.getElementById('statusDot');
+      textEl.innerText = statusMsg;
+      
+      if (statusMsg === 'ONLINE') {
+        dotEl.style.backgroundColor = '#22c55e';
+        textEl.style.color = '#22c55e';
+      } else if (statusMsg === 'OFFLINE') {
+        dotEl.style.backgroundColor = '#ef4444';
+        textEl.style.color = '#ef4444';
+      } else {
+        dotEl.style.backgroundColor = '#f59e0b';
+        textEl.style.color = '#f59e0b';
+      }
+    }
+
+    function checkStatus() {
+      const baseUrl = getUrl();
+      if (!baseUrl) return;
+
+      fetch(baseUrl + '/api/status')
+        .then(res => res.json())
+        .then(data => {
+          updateStatusUI(data.status);
+          updateLogs(data.logs);
+        })
+        .catch(err => {
+          updateStatusUI('ERROR - Offline');
+        });
+    }
+
+    function sendAction(endpoint) {
+      const baseUrl = getUrl();
+      if (!baseUrl) return alert("Please enter your Codespace URL first!");
+
+      fetch(baseUrl + endpoint, { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+          updateStatusUI(data.status || "Processing...");
+          setTimeout(checkStatus, 1500);
+        })
+        .catch(err => alert("Error communicating with server."));
+    }
+
+    function sendCommand(cmd) {
+      const baseUrl = getUrl();
+      if (!baseUrl) return alert("Please enter your Codespace URL first!");
+
+      fetch(baseUrl + '/api/command', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ command: cmd })
+      })
+      .then(res => res.json())
+      .then(data => {
+        setTimeout(checkStatus, 500);
+      })
+      .catch(err => alert("Failed to send command."));
+    }
+
+    function sendCustomCommand() {
+      const input = document.getElementById("customCommand");
+      let cmd = input.value;
+      if (cmd.startsWith('/')) cmd = cmd.substring(1);
+      
+      if (cmd.trim() !== "") {
+        sendCommand(cmd);
+        input.value = ""; 
+      }
+    }
+
+    function updateLogs(logsArray) {
+      const consoleDiv = document.getElementById('console');
+      if (logsArray && logsArray.length > 0) {
+        consoleDiv.innerHTML = logsArray.join('<br>');
+        consoleDiv.scrollTop = consoleDiv.scrollHeight;
+      }
+    }
+
+    document.getElementById("customCommand").addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        sendCustomCommand();
+      }
+    });
+
+    setInterval(() => {
+      if(getUrl() !== "") {
+        checkStatus();
+      }
+    }, 3000);
+  </script>
+</body>
+</html>
