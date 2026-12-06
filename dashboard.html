@@ -3,121 +3,238 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EaglerCloud Dashboard</title>
+  <title>EaglerCloud Panel</title>
   <style>
+    :root {
+      --bg-dark: #0f172a;
+      --panel-bg: #1e293b;
+      --accent-blue: #38bdf8;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #1e1e1e;
-      color: #ffffff;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
       margin: 0;
-      padding: 20px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
-    h1 { color: #4CAF50; }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+    }
+
+    h1 {
+      color: var(--accent-blue);
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 2.5rem;
+      letter-spacing: -1px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
     .panel {
-      background-color: #2d2d2d;
-      padding: 20px;
-      border-radius: 8px;
+      background-color: var(--panel-bg);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+      border: 1px solid #334155;
+    }
+
+    .panel-full {
+      grid-column: 1 / -1;
+    }
+
+    h3 {
+      margin-top: 0;
+      color: var(--text-main);
+      border-bottom: 2px solid #334155;
+      padding-bottom: 10px;
       margin-bottom: 20px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
     }
+
     input[type="text"] {
-      padding: 10px;
-      width: 300px;
-      border-radius: 5px;
-      border: 1px solid #555;
-      background-color: #333;
+      width: calc(100% - 24px);
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background-color: #0f172a;
       color: white;
-      margin-right: 10px;
+      margin-bottom: 15px;
+      font-size: 14px;
     }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     button {
-      padding: 10px 15px;
-      margin: 5px;
+      padding: 10px 16px;
       border: none;
-      border-radius: 5px;
+      border-radius: 6px;
       cursor: pointer;
-      font-weight: bold;
-      transition: background-color 0.2s;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s ease;
+      color: white;
     }
-    .btn-green { background-color: #4CAF50; color: white; }
-    .btn-green:hover { background-color: #45a049; }
-    .btn-red { background-color: #f44336; color: white; }
-    .btn-red:hover { background-color: #da190b; }
-    .btn-blue { background-color: #008CBA; color: white; }
-    .btn-blue:hover { background-color: #007bb5; }
+
+    .btn-blue { background-color: #0ea5e9; }
+    .btn-blue:hover { background-color: #0284c7; }
     
+    .btn-green { background-color: var(--accent-green); }
+    .btn-green:hover { background-color: #16a34a; }
+    
+    .btn-red { background-color: var(--accent-red); }
+    .btn-red:hover { background-color: #dc2626; }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+    }
+    .btn-outline:hover {
+      background-color: var(--accent-blue);
+      color: white;
+    }
+
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 15px;
+      font-size: 15px;
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: #f59e0b; /* yellow for waiting */
+    }
+
     #console {
       background-color: #000000;
-      color: #00ff00;
-      font-family: 'Courier New', Courier, monospace;
-      height: 250px;
-      overflow-y: scroll;
-      padding: 10px;
-      border-radius: 5px;
-      border: 1px solid #555;
+      color: #a3e635;
+      font-family: 'Consolas', 'Courier New', monospace;
+      height: 300px;
+      overflow-y: auto;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      font-size: 13px;
+      line-height: 1.5;
     }
   </style>
 </head>
 <body>
 
-  <h1>EaglerCloud Manager</h1>
+  <div class="container">
+    <h1>EaglerCloud Console</h1>
 
-  <!-- Connection Panel -->
-  <div class="panel">
-    <h3>1. Connect to Codespace</h3>
-    <p>Enter your active Codespace forwarded URL for port 8080 (e.g. <i>https://ubiquitous-guide-1234.github.dev</i>):</p>
-    <input type="text" id="backendUrl" placeholder="https://...github.dev">
-    <button class="btn-blue" onclick="checkStatus()">Refresh Status</button>
-    <p>Status: <strong id="statusText" style="color: #ff9800;">Waiting for URL...</strong></p>
-  </div>
+    <div class="grid">
+      <!-- Connection & Status -->
+      <div class="panel">
+        <h3>Connection</h3>
+        <input type="text" id="backendUrl" placeholder="Paste Codespace Forwarded URL here...">
+        <div class="btn-group">
+          <button class="btn-blue" onclick="checkStatus()">Connect / Refresh</button>
+        </div>
+        <div class="status-indicator">
+          <div class="status-dot" id="statusDot"></div>
+          <span id="statusText" style="color: var(--text-muted);">Awaiting Connection...</span>
+        </div>
+      </div>
 
-  <!-- Server Controls -->
-  <div class="panel">
-    <h3>2. Server Controls</h3>
-    <button class="btn-green" onclick="sendAction('/api/start')">Start Server</button>
-    <button class="btn-red" onclick="sendAction('/api/stop')">Stop Server</button>
-  </div>
+      <!-- Power Controls -->
+      <div class="panel">
+        <h3>Power Controls</h3>
+        <p style="color: var(--text-muted); margin-top: 0; margin-bottom: 20px; font-size: 14px;">Start or stop your Minecraft server instance.</p>
+        <div class="btn-group">
+          <button class="btn-green" onclick="sendAction('/api/start')">▶ Start Server</button>
+          <button class="btn-red" onclick="sendAction('/api/stop')">■ Stop Server</button>
+        </div>
+      </div>
 
-  <!-- Quick Commands Panel -->
-  <div class="panel">
-    <h3>3. Quick Commands</h3>
-    <button class="btn-blue" onclick="sendCommand('time set day')">Day Time</button>
-    <button class="btn-blue" onclick="sendCommand('time set night')">Night Time</button>
-    <button class="btn-blue" onclick="sendCommand('weather clear')">Clear Weather</button>
-    <button class="btn-blue" onclick="sendCommand('gamemode 1 @a')">Creative (All)</button>
-    <button class="btn-blue" onclick="sendCommand('gamemode 0 @a')">Survival (All)</button>
-    
-    <br><br>
-    <input type="text" id="customCommand" placeholder="Custom command (e.g. op Luis_Loyol)">
-    <button class="btn-green" onclick="sendCustomCommand()">Send Command</button>
-  </div>
+      <!-- Command Panel -->
+      <div class="panel panel-full">
+        <h3>Command Center</h3>
+        <div class="btn-group" style="margin-bottom: 15px;">
+          <button class="btn-outline" onclick="sendCommand('time set day')">☀️ Day</button>
+          <button class="btn-outline" onclick="sendCommand('time set night')">🌙 Night</button>
+          <button class="btn-outline" onclick="sendCommand('weather clear')">☁️ Clear Weather</button>
+          <button class="btn-outline" onclick="sendCommand('gamemode 1 @a')">🛠️ Creative (All)</button>
+          <button class="btn-outline" onclick="sendCommand('gamemode 0 @a')">⚔️ Survival (All)</button>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <input type="text" id="customCommand" placeholder="Type a custom command (e.g. give @a diamond 64)" style="margin-bottom: 0;">
+          <button class="btn-blue" onclick="sendCustomCommand()">Execute</button>
+        </div>
+      </div>
 
-  <!-- Live Console -->
-  <div class="panel">
-    <h3>Live Console Logs</h3>
-    <div id="console">Logs will appear here...</div>
+      <!-- Live Terminal -->
+      <div class="panel panel-full">
+        <h3>Live Terminal</h3>
+        <div id="console">System standing by...<br>Enter your Codespace URL above to connect.</div>
+      </div>
+    </div>
   </div>
 
   <script>
     function getUrl() {
       let url = document.getElementById('backendUrl').value.trim();
-      // Remove trailing slash if present
       if (url.endsWith('/')) url = url.slice(0, -1);
       return url;
     }
 
+    function updateStatusUI(statusMsg) {
+      const textEl = document.getElementById('statusText');
+      const dotEl = document.getElementById('statusDot');
+      textEl.innerText = statusMsg;
+      
+      if (statusMsg === 'ONLINE') {
+        dotEl.style.backgroundColor = '#22c55e'; // Green
+        textEl.style.color = '#22c55e';
+      } else if (statusMsg === 'OFFLINE') {
+        dotEl.style.backgroundColor = '#ef4444'; // Red
+        textEl.style.color = '#ef4444';
+      } else {
+        dotEl.style.backgroundColor = '#f59e0b'; // Yellow for starting/stopping
+        textEl.style.color = '#f59e0b';
+      }
+    }
+
     function checkStatus() {
       const baseUrl = getUrl();
-      if (!baseUrl) return alert("Please enter your Codespace URL first!");
+      if (!baseUrl) return;
 
       fetch(baseUrl + '/api/status')
         .then(res => res.json())
         .then(data => {
-          document.getElementById('statusText').innerText = data.status;
+          updateStatusUI(data.status);
           updateLogs(data.logs);
         })
         .catch(err => {
-          document.getElementById('statusText').innerText = "ERROR - Cannot Connect";
-          console.error(err);
+          updateStatusUI('ERROR - Offline');
         });
     }
 
@@ -128,7 +245,7 @@
       fetch(baseUrl + endpoint, { method: 'POST' })
         .then(res => res.json())
         .then(data => {
-          document.getElementById('statusText').innerText = data.status || "Processing...";
+          updateStatusUI(data.status || "Processing...");
           setTimeout(checkStatus, 1500);
         })
         .catch(err => alert("Error communicating with server."));
@@ -145,7 +262,7 @@
       })
       .then(res => res.json())
       .then(data => {
-        setTimeout(checkStatus, 500); // refresh logs to see command output
+        setTimeout(checkStatus, 500);
       })
       .catch(err => alert("Failed to send command."));
     }
@@ -163,11 +280,18 @@
       const consoleDiv = document.getElementById('console');
       if (logsArray && logsArray.length > 0) {
         consoleDiv.innerHTML = logsArray.join('<br>');
-        consoleDiv.scrollTop = consoleDiv.scrollHeight; // Auto-scroll to bottom
+        consoleDiv.scrollTop = consoleDiv.scrollHeight;
       }
     }
 
-    // Auto-refresh status every 3 seconds if URL is present
+    // Custom Command on Enter Key
+    document.getElementById("customCommand").addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        sendCustomCommand();
+      }
+    });
+
     setInterval(() => {
       if(getUrl() !== "") {
         checkStatus();
